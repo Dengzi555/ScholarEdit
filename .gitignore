@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+*.doc
+*.docx
+*.docm
+*.pdf
+*.zip
+preferences.json
+.scholaredit/
