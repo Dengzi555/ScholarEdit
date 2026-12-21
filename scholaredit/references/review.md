@@ -21,6 +21,26 @@
 python scripts/schedule.py --window 2026-05-08T15:00+08:00/2026-05-08T17:00+08:00 --weights 1 4 2
 ```
 
+## 演示时间精确到秒
+
+仅在模拟演示模式下为本次指定的修订生成时间。保留计划中的时、分、秒和时区，同一替换的删除与插入使用同一个时间。计划本身可以落在整分钟。实际编辑记录不补随机秒数。
+
+Word 可能按分钟读取修订时间，再次保存还可能将秒数归零。先完成 Word 中的修改和保存，再核对最终 DOCX 内的时间。对本次标准正文修订，在本地计划 JSON 的各组中补充对应的 `ids`，取自最终 `word/document.xml` 的 `w:ins`、`w:del` 的 `w:id`。逐项核对作者和文字位置，避免套用 Word 重新编号前的 ID。只列出当前任务的模拟记录。示例为一组删除和插入。
+
+```json
+{"simulated":true,"groups":[{"group":1,"local":"2026-05-08T15:44:23+08:00","utc":"2026-05-08T07:44:23Z","ids":["7","8"]}]}
+```
+
+在技能目录执行，第一条只读检查。秒数不符时才运行第二条，写入新副本，再用第三条复核。
+
+```text
+python scripts/revision_seconds.py input.docx plan.json
+python scripts/revision_seconds.py input.docx plan.json --output checked.docx
+python scripts/revision_seconds.py checked.docx plan.json
+```
+
+仅修正已有 `w:date` 和已有 `w16du:dateUtc` 中的秒位，保留原有本地或 UTC 表示。遇到 ID 缺失、重复或分钟不匹配时停止并重新核对。批注和其他部件另行核验。最后只读检查，不再用 Word 保存交付稿。交付时区分文件记录的模拟秒数和 Word 实际显示精度。
+
 ## 质量检查
 
 - 先核对主批注数量与作者、未处理项、原始锚点和线程。遇到互相矛盾的批注，列出编号及冲突，等用户选择。未确认的实验结果、引文和含义不明确的项目保留待办。

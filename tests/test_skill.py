@@ -94,6 +94,42 @@ class TestSkill(unittest.TestCase):
         self.assertEqual(doc.read_bytes(),orig)
         self.assertNotIn("comments",json.loads(self.cli(SKILL/"scripts"/"comments.py",str(doc),"--authors")))
 
+    def test_revision_seconds(self):
+        from revision_seconds import process, update_xml
+        from copy import deepcopy
+        w = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+        du = 'http://schemas.microsoft.com/office/word/2023/wordml/word16du'
+        xml = (f'<w:document xmlns:w="{w}" xmlns:t="{du}"><w:body>'
+               '<w:del w:id="1" w:date="2026-05-08T15:44:00Z" t:dateUtc="2026-05-08T07:44:00Z"/>'
+               '<w:ins w:id="2" w:date="2026-05-08T07:44:00Z"/>'
+               '<w:ins w:id="3" w:date="2026-05-08T07:44:00Z"/>'
+               '</w:body></w:document>').encode()
+        plan_data = {"simulated": True, "groups": [
+            {"ids": ["1", "2"], "local": "2026-05-08T15:44:23+08:00", "utc": "2026-05-08T07:44:23Z"}]}
+        source, out = self.home/"in.docx", self.home/"out.docx"
+        with ZipFile(source, "w") as z:
+            z.writestr("word/document.xml", xml)
+            z.writestr("word/header1.xml", b"unchanged")
+        original = source.read_bytes()
+        self.assertEqual(process(source, plan_data), 2)
+        self.assertEqual(process(source, plan_data, out), 2)
+        self.assertEqual(process(out, plan_data), 0)
+        self.assertEqual(source.read_bytes(), original)
+        with ZipFile(out) as z:
+            self.assertEqual(z.read("word/document.xml"), xml.replace(b":00Z", b":23Z", 3))
+            self.assertEqual(z.read("word/header1.xml"), b"unchanged")
+        with self.assertRaises(FileExistsError):
+            process(source, plan_data, out)
+        for ids in (["4"], ["1", "1"], []):
+            invalid = deepcopy(plan_data)
+            invalid["groups"][0]["ids"] = ids
+            with self.assertRaises(ValueError):
+                update_xml(xml, invalid)
+        with self.assertRaises(ValueError):
+            update_xml(xml.replace(b":44:", b":45:"), plan_data)
+        with self.assertRaises(ValueError):
+            update_xml(xml, dict(plan_data, simulated=False))
+
     def test_schedule(self):
         w = ["2026-05-08T15:00+08:00/2026-05-08T17:00+08:00","2026-05-09T09:00+08:00/2026-05-09T10:00+08:00"]
         t = plan(w, [1,3,5,2,7,1])

@@ -49,4 +49,6 @@ Choose Codex or Claude Code when prompted, or specify `--host codex` or `--host 
 
 The scripts handle setup, inspection of standard DOCX comments and optional demonstration schedules. The assistant uses its host's document tools to edit Word files, preserve tracked changes, write replies and inspect layout. When threaded replies are unavailable, it should deliver numbered drafts. Reference checks depend on access to sources. Local scripts make no network calls. Check your AI host's data handling before sharing a manuscript.
 
+Demonstration schedules include seconds. Some versions of Word read revision times at minute precision and can truncate seconds when saving. After the last Word save, [check the DOCX](scholaredit/references/review.md#演示时间精确到秒) against the plan. The optional helper restores seconds only for the selected simulated insertions and deletions.
+
 Run `python -B tests/test_skill.py -v` for isolated offline tests with synthetic XML. These tests do not launch Word or exercise the AI host.
