@@ -1,19 +1,27 @@
 # ScholarEdit
 
-A configurable skill for revising DOCX files with tracked changes and responding to reviewer comments. [中文说明](README.md)
+ScholarEdit is a skill for Codex and Claude Code that revises Word documents with tracked changes and responds to reviewer comments. [中文说明](README.md)
 
-## Install
+## Quick start
 
-Unpack the repository, open a terminal in the directory containing `install.py`, and run one of the following with Python 3.9 or later. The bundled scripts only use the standard library.
+**Copy the skill folder to load it. No installer is required.** The helper scripts use only the Python 3.9+ standard library.
 
-```bash
-python install.py --host codex
-python install.py --host claude
-```
+1. [Download the ZIP](https://github.com/Dengzi555/ScholarEdit/archive/refs/heads/main.zip), extract it and open `ScholarEdit-main`.
+2. Copy the entire lowercase **`scholaredit` folder** into the directory for your tool. Create the destination directory if needed.
+3. Start a new session, attach a `.docx` file or give its path, and try the corresponding prompt.
 
-The Chinese-language installer prompts for your reviewer name and preferences. It copies only the lowercase `scholaredit/` directory and preserves existing installations. Start a new session after installation. For manual installation, copy that subdirectory into your host's skills directory and ask the assistant to configure preferences in your language on first use.
+| Tool | Destination | Example prompt |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` | `$scholaredit Review my advisor's comments and show me a plan before editing.` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/scholaredit Review my advisor's comments and show me a plan before editing.` |
 
-## Choices
+On Windows, paste `%USERPROFILE%\.agents\skills` or `%USERPROFILE%\.claude\skills` into File Explorer. On macOS and Linux, `~` means your home directory.
+
+If the skill does not appear, check the folder structure. For Codex, look for `~/.agents/skills/scholaredit/SKILL.md` alongside `agents/`, `scripts/` and `references/`.
+
+## First use
+
+If you have no saved preferences, the assistant asks for your choices in chat. You can also ask it to configure ScholarEdit before sharing a document.
 
 - Enter your own reviewer name. Optionally match one or more instructor aliases or select authors from a document later.
 - Reply to completed comments automatically, ask once per document, or leave comments unanswered.
@@ -21,11 +29,23 @@ The Chinese-language installer prompts for your reviewer name and preferences. I
 - Choose Word editing only, all academic features, or any combination of polishing, reducing formulaic wording and checking references.
 - Use actual edit times or an explicitly requested simulation window for demonstrations.
 
-Preferences are shared across hosts for the same local account in `~/.scholaredit/preferences.json`. Existing users keep their previous settings. To change them, ask the assistant or run `python scholaredit/scripts/preferences.py setup`.
+Preferences are shared across hosts for the same local account in `~/.scholaredit/preferences.json`. Existing users keep their previous settings. Ask the assistant to change your preferences at any time.
 
 ## Use
 
 “Use $scholaredit to address my advisor's comments. Show me the plan before editing. Leave unrelated comments untouched.”
+
+## Optional terminal setup
+
+Skip this step if you already copied the skill. To copy the files and configure preferences in a Chinese-language terminal wizard, open the extracted directory containing `install.py` and run the following command.
+
+```bash
+python install.py
+```
+
+Choose Codex or Claude Code when prompted, or specify `--host codex` or `--host claude`. The installer defaults to `~/.codex/skills/` or `~/.claude/skills/` and respects `CODEX_HOME` and `CLAUDE_CONFIG_DIR`. It preserves existing installations in the target directory. Start a new session when done. To update preferences from the repository root, run `python scholaredit/scripts/preferences.py setup`.
+
+## Capabilities and limitations
 
 The scripts handle setup, inspection of standard DOCX comments and optional demonstration schedules. The assistant uses its host's document tools to edit Word files, preserve tracked changes, write replies and inspect layout. When threaded replies are unavailable, it should deliver numbered drafts. Reference checks depend on access to sources. Local scripts make no network calls. Check your AI host's data handling before sharing a manuscript.
 

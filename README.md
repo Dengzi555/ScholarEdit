@@ -1,29 +1,29 @@
 # ScholarEdit
 
-**根据老师的批注逐条修改 Word，保留可接受或拒绝的修订。** 安装时自己决定审阅者署名、是否识别导师昵称、要不要回复，以及是否先看修改方案。
+**ScholarEdit 是一个适用于 Codex 和 Claude Code 的 Word 修订 Skill。** 它能按导师批注逐条修改文档，保留可接受或拒绝的修订。首次使用时，在对话中设置署名、导师昵称、回复方式和修改流程。
 
 [English](README_EN.md) · [技能指令](scholaredit/SKILL.md) · [操作细则](scholaredit/references/review.md)
 
-## 安装
+## 快速开始
 
-下载并解压项目，在包含 `install.py` 的目录打开终端。安装器仅依赖 Python 3.9+ 标准库。Windows 可用 `py -3`，macOS 和 Linux 可用 `python3` 替换以下命令中的 `python`。
+**下载、解压、复制文件夹即可加载，无需运行安装脚本。** 配套脚本需要 Python 3.9 或更高版本，仅使用标准库。
 
-```bash
-python install.py
-```
+1. [下载 ScholarEdit ZIP](https://github.com/Dengzi555/ScholarEdit/archive/refs/heads/main.zip) 并解压，打开 `ScholarEdit-main`。
+2. 把里面小写的 **`scholaredit` 文件夹整个复制**到下表对应的目录。目录不存在时可以新建。
+3. 在所用工具中新开会话，附上 `.docx` 文档或指定文件路径，输入下表中的示例。
 
-按提示选择 Codex 或 Claude Code。也可直接指定目标，二选一。
+| 工具 | 复制到 | 首次调用示例 |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/` | `$scholaredit 请按导师批注修订附件，先给我看修改方案。` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `/scholaredit 请按导师批注修订附件，先给我看修改方案。` |
 
-```bash
-python install.py --host codex
-python install.py --host claude
-```
+Windows 用户可在资源管理器地址栏输入 `%USERPROFILE%\.agents\skills` 或 `%USERPROFILE%\.claude\skills`。macOS 和 Linux 中的 `~` 表示用户主目录。
 
-安装器只复制 `scholaredit/` 到相应工具的用户技能目录。默认目标是 `~/.codex/skills/` 或 `~/.claude/skills/`，支持自定义 CODEX_HOME 和 CLAUDE_CONFIG_DIR。若已安装同名技能，原文件保留。此命令不负责升级旧代码。安装后在新会话中使用。
-
-手动安装时只复制小写的 `scholaredit/` 子目录，保持其中的 SKILL.md、agents、scripts 和 references 在一起。首次调用时助手会询问偏好。
+如果找不到技能，检查文件层级。以 Codex 为例，应能直接打开 `~/.agents/skills/scholaredit/SKILL.md`，同级还有 `agents/`、`scripts/` 和 `references/`。只复制一次即可。
 
 ## 首次设置
+
+没有保存过偏好时，助手会先在对话里询问你的署名和导师昵称，再让你选择以下选项。也可以先说“帮我配置 ScholarEdit”，稍后再提供文档。
 
 | 项目 | 可选内容 |
 | --- | --- |
@@ -37,11 +37,7 @@ python install.py --host claude
 
 可以组合使用。比如选择“先列方案”和“自动回复”，助手会等你确认方案，修改并核验后才回复已完成的批注。
 
-新用户设置存放在主目录下的 `~/.scholaredit/preferences.json`。已有旧版配置时自动沿用。同一系统用户下两个工具共用设置。随时在聊天中说“更改修订设置”，或在项目目录运行下列命令。
-
-```bash
-python scholaredit/scripts/preferences.py setup
-```
+偏好保存在本机的 `~/.scholaredit/preferences.json`，已有旧版配置时自动沿用。同一系统用户下两个工具共用设置。随时在对话中说“更改修订设置”即可调整。
 
 ## 使用示例
 
@@ -49,6 +45,18 @@ python scholaredit/scripts/preferences.py setup
 - “只处理王老师和 W. Li 的批注，保留其他老师的意见，这次不要回复。”
 - “本次只修改第四章，把已核实的改动回复到对应批注下。”
 - “以后直接修订，每份文档先问我是否回复。关闭参考文献核查。”
+
+## 可选方式：终端安装
+
+如果希望在终端中一次完成复制和设置，在解压后包含 `install.py` 的目录运行以下命令，按提示选择 Codex 或 Claude Code。已经手动复制的用户可以跳过这一步。
+
+```bash
+python install.py
+```
+
+也可用 `python install.py --host codex` 或 `python install.py --host claude` 指定工具。Windows 可将 `python` 换成 `py -3`，macOS 和 Linux 可用 `python3`。
+
+安装脚本默认复制到 `~/.codex/skills/` 或 `~/.claude/skills/`，支持自定义 `CODEX_HOME` 和 `CLAUDE_CONFIG_DIR`。脚本保留目标目录中已有的同名技能，不自动升级。完成后新开会话即可使用。要在终端重新设置偏好，可在项目目录运行 `python scholaredit/scripts/preferences.py setup`。
 
 ## 能力边界
 
